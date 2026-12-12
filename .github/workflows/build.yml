@@ -1,0 +1,25 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Susun folder
+        run: |
+          M=src/app/src/main
+          J=$M/java/com/lighttools/buram
+          mkdir -p $J $M/res/xml $M/res/drawable
+          cp settings.gradle build.gradle src/
+          cp app.gradle src/app/build.gradle
+          cp AndroidManifest.xml $M/
+          cp service.xml $M/res/xml/
+          cp icon.xml $M/res/drawable/
+          cp *.java $J/
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: 8.7 }
+      - run: gradle -p src assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: LightTools-apk, path: src/app/build/outputs/apk/debug/*.apk }
